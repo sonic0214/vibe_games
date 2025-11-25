@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>鬼灭之刃：炭治郎的决意</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&display=swap');
+
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: white;
+            font-family: 'Noto Serif JP', serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* 背景装饰 - 类似那田蜘蛛山的氛围 */
+        .bg-pattern {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 50% 50%, transparent 0%, #000 90%),
+                linear-gradient(0deg, #1a0b0b 0%, #000000 100%);
+            z-index: -1;
+        }
+
+        #game-container {
+            position: relative;
+            width: 600px;
+            height: 850px;
+            box-shadow: 0 0 60px rgba(0, 210, 255, 0.2);
+            border: 4px solid #333;
+            background: rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .score-box {
+            text-align: left;
+        }
+        .score-num { font-size: 32px; color: #fff; text-shadow: 0 0 10px #00d2ff; }
+        .score-label { font-size: 12px; color: #aaa; }
+
+        /* 鬼的血条 */
+        .boss-hp-container {
+            width: 300px;
+            text-align: right;
+        }
+        .boss-name { font-size: 14px; color: #ff4444; margin-bottom: 5px; }
+        .hp-bar-bg { width: 100%; height: 10px; background: #333; border-radius: 5px; overflow: hidden; }
+        .hp-bar-fill { width: 100%; height: 100%; background: #ff4444; transition: width 0.2s; }
+
+        /* 招式名显示 */
+        .skill-name {
+            position: absolute;
+            bottom: 250px;
+            right: 20px;
+            font-size: 36px;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            color: #fff;
+            text-shadow: 4px 4px 0px #000;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.1s;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .combo-center {
+            position: absolute;
+            top: 30%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+        .combo-num { font-size: 80px; font-weight: 900; line-height: 80px; display: none; }
+        .combo-text { font-size: 20px; letter-spacing: 5px; display: none; }
+
+        /* 呼吸槽 */
+        .breath-gauge-box {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 12px;
+            background: #222;
+            border: 2px solid #555;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .breath-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #00d2ff, #fff);
+            box-shadow: 0 0 10px #00d2ff;
+            transition: width 0.1s;
+        }
+        .breath-label {
+            position: absolute;
+            bottom: 115px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        /* 模式切换样式 */
+        .mode-sun #game-container { box-shadow: 0 0 60px rgba(255, 69, 0, 0.4); border-color: #800; }
+        .mode-sun .score-num { text-shadow: 0 0 10px #ff4500; }
+        .mode-sun .breath-fill { background: linear-gradient(90deg, #ff4500, #ffd700); box-shadow: 0 0 15px #ff4500; }
+
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        button {
+            background: transparent; color: white; border: 2px solid white;
+            padding: 15px 40px; font-size: 24px; font-family: 'Noto Serif JP', serif;
+            cursor: pointer; transition: 0.3s;
+            margin-top: 20px;
+        }
+        button:hover { background: #fff; color: #000; box-shadow: 0 0 20px #fff; }
+
+    </style>
+</head>
+<body class="mode-water">
+    <div class="bg-pattern"></div>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="ui-layer">
+            <div class="top-bar">
+                <div class="score-box">
+                    <div class="score-num" id="score">0</div>
+                    <div class="score-label">SCORE</div>
+                </div>
+                <div class="boss-hp-container">
+                    <div class="boss-name">下弦之伍·累</div>
+                    <div class="hp-bar-bg">
+                        <div class="hp-bar-fill" id="boss-hp"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="combo-center">
+                <div class="combo-num" id="combo-num">0</div>
+                <div class="combo-text" id="combo-text">连 击</div>
+            </div>
+
+            <div class="skill-name" id="skill-text">水面斩</div>
+
+            <div class="breath-label" id="breath-msg">气力槽</div>
+            <div class="breath-gauge-box">
+                <div class="breath-fill" id="breath-bar"></div>
+            </div>
+        </div>
+
+        <div id="start-screen">
+            <h1 style="font-size: 56px; margin: 0; text-shadow: 0 0 20px #00d2ff;">鬼滅の刃</h1>
+            <p style="font-size: 18px; color: #ccc; letter-spacing: 2px;">呼吸法节奏试炼</p>
+            <button onclick="startGame()">拔 刀</button>
+            <div style="margin-top:30px; font-size: 14px; color: #666; text-align: center;">
+                D / F (左斩) &nbsp;&nbsp; J / K (右斩)<br>
+                气力满时按 [空格] 觉醒
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- Game Config ---
+        const W = 600;
+        const H = 850;
+        canvas.width = W;
+        canvas.height = H;
+
+        // State
+        let isPlaying = false;
+        let frame = 0;
+        let score = 0;
+        let combo = 0;
+        let breath = 0;
+        let isSunMode = false;
+        let bossHp = 100;
+        
+        // Audio Simulation (Visual only)
+        let bpm = 120;
+        let spawnRate = 30; // frames
+        
+        // Tracks
+        const LANES = [W*0.2, W*0.4, W*0.6, W*0.8];
+        const KEYS = { 'd':0, 'f':1, 'j':2, 'k':3 };
+        const JUDGE_Y = H - 180; // 判定线位置提高，给角色留空间
+
+        // Entities
+        let notes = [];
+        let particles = [];
+        let slashes = []; // 刀光特效
+        
+        // 角色状态
+        const tanjiro = {
+            x: W / 2,
+            y: H - 80,
+            scale: 1,
+            animState: 'idle', // idle, attack_left, attack_right
+            animTimer: 0,
+            color: {
+                hair: '#8b0000',
+                skin: '#f5cca0',
+                haori1: '#2ecc71', // Green
+                haori2: '#111111'  // Black
+            }
+        };
+
+        // --- Drawing Functions ---
+
+        // 绘制市松花纹 (绿色格纹)
+        function drawIchimatsuPattern(ctx, x, y, width, height, scale) {
+            const size = 10 * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x - width/2, y, width, height);
+            ctx.clip();
+            
+            ctx.fillStyle = tanjiro.color.haori1;
+            ctx.fillRect(x - width/2, y, width, height);
+            
+            ctx.fillStyle = tanjiro.color.haori2;
+            for(let i=0; i < width/size + 1; i++) {
+                for(let j=0; j < height/size + 1; j++) {
+                    if ((i + j) % 2 === 0) {
+                        ctx.fillRect((x - width/2) + i*size, y + j*size, size, size);
+                    }
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawTanjiro() {
+            const t = tanjiro;
+            let offsetX = 0;
+            let rotation = 0;
+
+            // 动画逻辑
+            if (t.animTimer > 0) {
+                t.animTimer--;
+                if (t.animState === 'attack_left') {
+                    rotation = -0.2;
+                    offsetX = -20;
+                } else if (t.animState === 'attack_right') {
+                    rotation = 0.2;
+                    offsetX = 20;
+                }
+            } else {
+                t.animState = 'idle';
+                // 呼吸动画
+                t.scale = 1 + Math.sin(frame * 0.1) * 0.02; 
+            }
+
+            ctx.save();
+            ctx.translate(t.x + offsetX, t.y);
+            ctx.rotate(rotation);
+            ctx.scale(t.scale, t.scale);
+
+            // 1. 阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.beginPath();
+            ctx.ellipse(0, 10, 40, 10, 0, 0, Math.PI*2);
+            ctx.fill();
+
+            // 2. 身体 (羽织)
+            drawIchimatsuPattern(ctx, 0, -50, 60, 60, 1);
+
+            // 3. 队服领子
+            ctx.fillStyle = '#333';
+            ctx.fillRect(-10, -55, 20, 10);
+
+            // 4. 头部
+            ctx.fillStyle = t.color.skin;
+            ctx.beginPath();
+            ctx.arc(0, -70, 25, 0, Math.PI*2);
+            ctx.fill();
+
+            // 5. 头发 (深红/黑)
+            ctx.fillStyle = t.color.hair;
+            ctx.beginPath();
+            ctx.arc(0, -75, 28, Math.PI, Math.PI*2.2); // Top hair
+            ctx.lineTo(30, -60);
+            ctx.lineTo(25, -40); // Right side
+            ctx.lineTo(-25, -40); // Left side
+            ctx.lineTo(-30, -60);
+            ctx.fill();
+            // 呆毛
+            ctx.beginPath();
+            ctx.moveTo(0, -90);
+            ctx.quadraticCurveTo(10, -110, 20, -95);
+            ctx.stroke();
+
+            // 6. 伤疤
+            ctx.fillStyle = '#a00';
+            ctx.beginPath();
+            ctx.moveTo(-12, -85);
+            ctx.lineTo(-5, -75);
+            ctx.lineTo(-15, -70);
+            ctx.fill();
+
+            // 7. 耳饰 (花札)
+            ctx.fillStyle = '#eee';
+            ctx.fillRect(-28, -65, 6, 12);
+            ctx.fillStyle = 'red';
+            ctx.beginPath();
+            ctx.arc(-25, -60, 2, 0, Math.PI*2);
+            ctx.fill();
+
+            // 8. 刀
+            ctx.save();
+            if (t.animState === 'attack_left') ctx.rotate(-1.5);
+            else if (t.animState === 'attack_right') ctx.rotate(1.5);
+            else ctx.rotate(0.2); // Idle sword pos
+            
+            // 刀柄
+            ctx.fillStyle = '#000';
+            ctx.fillRect(15, -40, 8, 20);
+            // 刀锷 (黑色圆)
+            ctx.beginPath();
+            ctx.arc(19, -40, 8, 0, Math.PI*2);
+            ctx.fill();
+            // 刀刃 (日轮刀 - 黑刃)
+            ctx.fillStyle = isSunMode ? '#ff4500' : '#222'; // 赫刀 or 黑刀
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 2;
+            ctx.fillRect(17, -100, 4, 60);
+            ctx.strokeRect(17, -100, 4, 60);
+            
+            // 觉醒状态特效
+            if (isSunMode) {
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = 'orange';
+                ctx.fillStyle = 'rgba(255, 200, 0, 0.5)';
+                ctx.fillRect(15, -110, 8, 80);
+            }
+
+            ctx.restore(); // End Sword
+            ctx.restore(); // End Tanjiro
+        }
+
+        // 绘制刀光
+        function drawSlashes() {
+            for(let i = slashes.length - 1; i >= 0; i--) {
+                let s = slashes[i];
+                s.life -= 0.1;
+                if(s.life <= 0) { slashes.splice(i, 1); continue; }
+
+                ctx.save();
+                ctx.globalAlpha = s.life;
+                ctx.strokeStyle = isSunMode ? '#ff4500' : '#00d2ff';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = ctx.strokeStyle;
+                ctx.lineWidth = 8 * s.life;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                if (s.type === 'left') {
+                    // 从右下到左上的弧线
+                    ctx.moveTo(tanjiro.x + 20, tanjiro.y - 40);
+                    ctx.quadraticCurveTo(W/2, H/2, s.targetX, JUDGE_Y);
+                } else {
+                    // 从左下到右上的弧线
+                    ctx.moveTo(tanjiro.x - 20, tanjiro.y - 40);
+                    ctx.quadraticCurveTo(W/2, H/2, s.targetX, JUDGE_Y);
+                }
+                ctx.stroke();
+
+                // 水流/火焰纹理 (简单模拟)
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fff';
+                ctx.beginPath();
+                ctx.moveTo(tanjiro.x, tanjiro.y - 50);
+                ctx.lineTo(s.targetX + (Math.random()*20-10), JUDGE_Y + (Math.random()*20-10));
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        // --- Logic ---
+
+        function triggerAttack(laneIndex) {
+            // 0,1 是左手侧，2,3 是右手侧
+            if (laneIndex < 2) {
+                tanjiro.animState = 'attack_left';
+            } else {
+                tanjiro.animState = 'attack_right';
+            }
+            tanjiro.animTimer = 10; // 持续10帧
+
+            // 添加刀光对象
+            slashes.push({
+                life: 1.0,
+                targetX: LANES[laneIndex],
+                type: laneIndex < 2 ? 'left' : 'right'
+            });
+        }
+
+        class Note {
+            constructor(lane) {
+                this.lane = lane;
+                this.x = LANES[lane];
+                this.y = -20;
+                this.speed = isSunMode ? 12 : 8;
+                this.active = true;
+                this.color = isSunMode ? '#ff4500' : '#00d2ff';
+            }
+            update() {
+                this.y += this.speed;
+            }
+            draw() {
+                if (!this.active) return;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                
+                // 绘制菱形音符
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y - 15);
+                ctx.lineTo(this.x + 15, this.y);
+                ctx.lineTo(this.x, this.y + 15);
+                ctx.lineTo(this.x - 15, this.y);
+                ctx.fill();
+                
+                // 中心亮点
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y;
+                this.vx = (Math.random()-0.5)*10;
+                this.vy = (Math.random()-0.5)*10;
+                this.life = 1.0;
+                this.color = color;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.life -= 0.05;
+            }
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, Math.random()*5, 0, Math.PI*2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function showSkillName() {
+            const waterSkills = ["水面斩", "水车", "流流舞", "生生流转", "泷壶"];
+            const sunSkills = ["圆舞", "碧罗天", "烈日红镜", "斜阳转身", "日晕之龙"];
+            const list = isSunMode ? sunSkills : waterSkills;
+            const name = list[Math.floor(Math.random() * list.length)];
+            
+            const el = document.getElementById('skill-text');
+            el.innerText = isSunMode ? `火之神·${name}` : `水之呼吸·${name}`;
+            el.style.opacity = 1;
+            el.style.transform = "scale(1.2)";
+            el.style.color = isSunMode ? "#ff4500" : "#00d2ff";
+            
+            setTimeout(() => {
+                el.style.opacity = 0;
+                el.style.transform = "scale(1)";
+            }, 800);
+        }
+
+        function updateGame() {
+            if (!isPlaying) return;
+            ctx.clearRect(0, 0, W, H);
+            frame++;
+
+            // 1. Draw Lanes
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 2;
+            LANES.forEach(x => {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+            });
+
+            // Judge Line
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath(); ctx.moveTo(0, JUDGE_Y); ctx.lineTo(W, JUDGE_Y); ctx.stroke();
+
+            // 2. Update & Draw Character (Bottom Layer)
+            drawTanjiro();
+
+            // 3. Spawning Notes
+            if (frame % spawnRate === 0) {
+                const l = Math.floor(Math.random() * 4);
+                notes.push(new Note(l));
+                // 随着分数增加，速度加快
+                if (frame % 500 === 0 && spawnRate > 15) spawnRate -= 2; 
+            }
+
+            // 4. Update Notes
+            for (let i = notes.length - 1; i >= 0; i--) {
+                let n = notes[i];
+                n.update();
+                n.draw();
+                if (n.y > H) {
+                    notes.splice(i, 1);
+                    resetCombo();
+                }
+            }
+
+            // 5. Effects (Slashes & Particles)
+            drawSlashes();
+            
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                if(p.life <= 0) particles.splice(i, 1);
+            });
+
+            requestAnimationFrame(updateGame);
+        }
+
+        function checkHit(lane) {
+            // 触发攻击动画
+            triggerAttack(lane);
+
+            let hitIndex = -1;
+            // Find closest note
+            for (let i = 0; i < notes.length; i++) {
+                if (notes[i].lane === lane && Math.abs(notes[i].y - JUDGE_Y) < 60) {
+                    hitIndex = i;
+                    break;
+                }
+            }
+
+            if (hitIndex !== -1) {
+                // HIT!
+                const n = notes[hitIndex];
+                notes.splice(hitIndex, 1);
+                
+                // Visuals
+                createParticles(n.x, n.y);
+                
+                // Logic
+                let pts = isSunMode ? 200 : 100;
+                score += pts;
+                combo++;
+                document.getElementById('score').innerText = score;
+                
+                // Combo UI
+                const cNum = document.getElementById('combo-num');
+                const cTxt = document.getElementById('combo-text');
+                cNum.style.display = 'block';
+                cTxt.style.display = 'block';
+                cNum.innerText = combo;
+                
+                // Breath
+                if (!isSunMode) {
+                    breath = Math.min(100, breath + 4);
+                    updateBreathUI();
+                }
+
+                // Boss Damage
+                bossHp = Math.max(0, bossHp - (isSunMode ? 0.5 : 0.2));
+                document.getElementById('boss-hp').style.width = bossHp + '%';
+                if (bossHp <= 0) {
+                    alert("鬼已被斩杀！任务完成！");
+                    resetGame();
+                }
+
+                if (combo % 10 === 0) showSkillName();
+            }
+        }
+
+        function createParticles(x, y) {
+            const color = isSunMode ? '#ff4500' : '#00d2ff';
+            for(let i=0; i<10; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function resetCombo() {
+            combo = 0;
+            document.getElementById('combo-num').style.display = 'none';
+            document.getElementById('combo-text').style.display = 'none';
+        }
+
+        function updateBreathUI() {
+            const bar = document.getElementById('breath-bar');
+            const msg = document.getElementById('breath-msg');
+            bar.style.width = breath + '%';
+            if (breath >= 100) {
+                msg.innerText = "全集中・常中 [按空格爆发]";
+                msg.style.color = "#ff4500";
+            } else {
+                msg.innerText = "气力槽";
+                msg.style.color = "#aaa";
+            }
+        }
+
+        function toggleSunMode() {
+            if (breath < 100 || isSunMode) return;
+            isSunMode = true;
+            document.body.classList.add('mode-sun');
+            document.body.classList.remove('mode-water');
+            document.getElementById('breath-msg').innerText = "火之神神乐";
+            
+            // Drain
+            let drain = setInterval(() => {
+                breath -= 0.5;
+                document.getElementById('breath-bar').style.width = breath + '%';
+                if (breath <= 0) {
+                    clearInterval(drain);
+                    isSunMode = false;
+                    document.body.classList.remove('mode-sun');
+                    document.body.classList.add('mode-water');
+                    updateBreathUI();
+                }
+            }, 50);
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            isPlaying = true;
+            updateGame();
+        }
+
+        function resetGame() {
+            isPlaying = false;
+            score = 0; bossHp = 100; combo = 0; breath = 0;
+            notes = []; particles = [];
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        window.addEventListener('keydown', e => {
+            if (!isPlaying) return;
+            const key = e.key.toLowerCase();
+            if (KEYS.hasOwnProperty(key)) checkHit(KEYS[key]);
+            if (e.code === 'Space') toggleSunMode();
+        });
+
+    </script>
+</body>
+</html>

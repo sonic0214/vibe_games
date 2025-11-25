@@ -1,0 +1,4 @@
+{
+  "/page": "app/page.js",
+  "/games/[slug]/page": "app/games/[slug]/page.js"
+}

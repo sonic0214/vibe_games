@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#121213"/>
+  <g>
+    <rect x="20" y="40" width="30" height="30" fill="#538d4e" rx="2"/>
+    <text x="35" y="62" font-family="Arial" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">W</text>
+    <rect x="55" y="40" width="30" height="30" fill="#b59f3b" rx="2"/>
+    <text x="70" y="62" font-family="Arial" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">O</text>
+    <rect x="90" y="40" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <text x="105" y="62" font-family="Arial" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">R</text>
+    <rect x="125" y="40" width="30" height="30" fill="#538d4e" rx="2"/>
+    <text x="140" y="62" font-family="Arial" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">D</text>
+    <rect x="160" y="40" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <text x="175" y="62" font-family="Arial" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">S</text>
+  </g>
+  <g>
+    <rect x="20" y="80" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <rect x="55" y="80" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <rect x="90" y="80" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <rect x="125" y="80" width="30" height="30" fill="#3a3a3c" rx="2"/>
+    <rect x="160" y="80" width="30" height="30" fill="#3a3a3c" rx="2"/>
+  </g>
+  <g>
+    <rect x="20" y="120" width="30" height="30" stroke="#3a3a3c" stroke-width="2" fill="none" rx="2"/>
+    <rect x="55" y="120" width="30" height="30" stroke="#3a3a3c" stroke-width="2" fill="none" rx="2"/>
+    <rect x="90" y="120" width="30" height="30" stroke="#3a3a3c" stroke-width="2" fill="none" rx="2"/>
+    <rect x="125" y="120" width="30" height="30" stroke="#3a3a3c" stroke-width="2" fill="none" rx="2"/>
+    <rect x="160" y="120" width="30" height="30" stroke="#3a3a3c" stroke-width="2" fill="none" rx="2"/>
+  </g>
+  <text x="100" y="175" font-family="Arial" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">WORDLE</text>
+</svg>

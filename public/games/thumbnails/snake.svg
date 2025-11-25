@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect fill="#1a1a1a" width="200" height="200"/>
+  <circle fill="#22c55e" cx="100" cy="80" r="8"/>
+  <circle fill="#22c55e" cx="100" cy="96" r="8"/>
+  <circle fill="#22c55e" cx="100" cy="112" r="8"/>
+  <circle fill="#22c55e" cx="116" cy="112" r="8"/>
+  <circle fill="#ef4444" cx="140" cy="60" r="6"/>
+  <text x="50%" y="85%" text-anchor="middle" fill="#a1a1aa" font-size="16">贪吃蛇</text>
+</svg>

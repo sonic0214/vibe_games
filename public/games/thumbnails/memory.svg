@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#667eea"/>
+  <defs>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4facfe"/>
+      <stop offset="100%" style="stop-color:#00f2fe"/>
+    </linearGradient>
+    <linearGradient id="flipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f093fb"/>
+      <stop offset="100%" style="stop-color:#f5576c"/>
+    </linearGradient>
+  </defs>
+  <rect x="25" y="30" width="60" height="70" fill="url(#cardGrad)" rx="8"/>
+  <text x="55" y="75" font-size="24" fill="#fff" text-anchor="middle">?</text>
+  <rect x="95" y="30" width="60" height="70" fill="url(#flipGrad)" rx="8"/>
+  <text x="125" y="78" font-size="35" text-anchor="middle">🎮</text>
+  <rect x="25" y="110" width="60" height="70" fill="url(#flipGrad)" rx="8"/>
+  <text x="55" y="158" font-size="35" text-anchor="middle">🎮</text>
+  <rect x="95" y="110" width="60" height="70" fill="url(#cardGrad)" rx="8"/>
+  <text x="125" y="155" font-size="24" fill="#fff" text-anchor="middle">?</text>
+</svg>

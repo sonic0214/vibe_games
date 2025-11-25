@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect fill="#1a1a1a" width="200" height="200"/>
+  <circle fill="#eab308" cx="100" cy="90" r="30"/>
+  <circle fill="#1a1a1a" cx="90" cy="85" r="5"/>
+  <circle fill="#1a1a1a" cx="110" cy="85" r="5"/>
+  <path d="M85 100 Q100 115 115 100" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+  <circle fill="#ef4444" cx="50" cy="60" r="15"/>
+  <circle fill="#00bcd4" cx="150" cy="60" r="15"/>
+  <circle fill="#ff69b4" cx="50" cy="140" r="15"/>
+  <circle fill="#ff9800" cx="150" cy="140" r="15"/>
+  <text x="50%" y="95%" text-anchor="middle" fill="#a1a1aa" font-size="16">吃豆人</text>
+</svg>

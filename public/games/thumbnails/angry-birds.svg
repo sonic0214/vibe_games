@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#87ceeb"/>
+  <rect x="0" y="150" width="200" height="50" fill="#8b4513"/>
+  <circle cx="60" cy="80" r="30" fill="#ff0000"/>
+  <circle cx="60" cy="65" r="10" fill="#ff0000"/>
+  <path d="M30 80 Q40 60 50 80" fill="none" stroke="#000" stroke-width="3"/>
+  <circle cx="50" cy="75" r="3" fill="#fff"/>
+  <polygon points="160,140 130,155 150,155 140,170 170,170 160,155 180,155" fill="#4caf50"/>
+  <circle cx="155" cy="125" r="25" fill="#4caf50"/>
+  <circle cx="150" cy="120" r="6" fill="#fff"/>
+  <circle cx="160" cy="120" r="6" fill="#fff"/>
+  <circle cx="150" cy="120" r="3" fill="#000"/>
+  <circle cx="160" cy="120" r="3" fill="#000"/>
+  <ellipse cx="155" cy="132" rx="10" ry="6" fill="#2e7d32"/>
+  <text x="100" y="190" font-family="Arial" font-size="14" font-weight="bold" fill="#333" text-anchor="middle">ANGRY BIRDS</text>
+</svg>

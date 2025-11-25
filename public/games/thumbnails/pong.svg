@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#000"/>
+  <line x1="100" y1="0" x2="100" y2="200" stroke="#333" stroke-width="4" stroke-dasharray="10,10"/>
+  <rect x="20" y="60" width="15" height="80" fill="#fff"/>
+  <rect x="165" y="80" width="15" height="80" fill="#fff"/>
+  <circle cx="100" cy="100" r="10" fill="#fff"/>
+  <text x="60" y="40" font-family="Arial" font-size="30" fill="#fff">3</text>
+  <text x="130" y="40" font-family="Arial" font-size="30" fill="#fff">2</text>
+</svg>

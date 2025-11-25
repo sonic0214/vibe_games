@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>太空侵略者</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #000;
+            font-family: 'Courier New', monospace;
+        }
+        .game-container { text-align: center; }
+        h1 { color: #0f0; margin-bottom: 10px; text-shadow: 0 0 10px #0f0; }
+        .info { color: #0f0; margin-bottom: 15px; font-size: 18px; }
+        canvas { background: #000; border: 2px solid #0f0; }
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .controls button {
+            padding: 15px 25px;
+            font-size: 20px;
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            cursor: pointer;
+        }
+        .controls button:active { background: #0f03; }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .overlay.hidden { display: none; }
+        .overlay h2 { font-size: 48px; color: #0f0; margin-bottom: 20px; text-shadow: 0 0 20px #0f0; }
+        .overlay p { color: #0f0; font-size: 18px; margin: 10px; }
+        .overlay button {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .overlay button:hover { background: #0f03; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>👾 太空侵略者</h1>
+        <div class="info">
+            得分: <span id="score">0</span> |
+            生命: <span id="lives">3</span> |
+            波次: <span id="wave">1</span>
+        </div>
+        <canvas id="canvas" width="500" height="600"></canvas>
+        <div class="controls">
+            <button onclick="movePlayer(-1)">◀</button>
+            <button onclick="shoot()">🔫</button>
+            <button onclick="movePlayer(1)">▶</button>
+        </div>
+    </div>
+    <div class="overlay" id="startScreen">
+        <h2>👾 太空侵略者</h2>
+        <p>← → 或 A D 移动</p>
+        <p>空格键射击</p>
+        <p>消灭所有外星人！</p>
+        <button onclick="startGame()">开始游戏</button>
+    </div>
+    <div class="overlay hidden" id="gameOverScreen">
+        <h2 id="endTitle">游戏结束</h2>
+        <p>最终得分: <span id="finalScore">0</span></p>
+        <button onclick="startGame()">再来一局</button>
+    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let player, enemies, bullets, enemyBullets, score, lives, wave, isPlaying, lastShot;
+        let enemyDir = 1, enemySpeed = 1;
+
+        function init() {
+            player = { x: canvas.width / 2 - 25, y: canvas.height - 60, width: 50, height: 30 };
+            enemies = [];
+            bullets = [];
+            enemyBullets = [];
+            score = 0;
+            lives = 3;
+            wave = 1;
+            enemyDir = 1;
+            enemySpeed = 1;
+            lastShot = 0;
+            createEnemies();
+            updateDisplay();
+        }
+
+        function createEnemies() {
+            enemies = [];
+            const rows = Math.min(3 + Math.floor(wave / 2), 5);
+            const cols = Math.min(6 + wave, 10);
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    enemies.push({
+                        x: 50 + col * 45,
+                        y: 50 + row * 40,
+                        width: 35,
+                        height: 25,
+                        type: row % 3
+                    });
+                }
+            }
+        }
+
+        function movePlayer(dir) {
+            player.x += dir * 20;
+            player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+        }
+
+        function shoot() {
+            const now = Date.now();
+            if (now - lastShot > 300) {
+                bullets.push({
+                    x: player.x + player.width / 2 - 2,
+                    y: player.y,
+                    width: 4,
+                    height: 15
+                });
+                lastShot = now;
+            }
+        }
+
+        function update() {
+            // Player bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= 8;
+                if (bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+                // Hit enemy
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    if (collision(bullets[i], enemies[j])) {
+                        score += (3 - enemies[j].type) * 10 + 10;
+                        enemies.splice(j, 1);
+                        bullets.splice(i, 1);
+                        updateDisplay();
+                        break;
+                    }
+                }
+            }
+
+            // Enemy bullets
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                enemyBullets[i].y += 5;
+                if (enemyBullets[i].y > canvas.height) {
+                    enemyBullets.splice(i, 1);
+                    continue;
+                }
+                if (collision(enemyBullets[i], player)) {
+                    lives--;
+                    enemyBullets.splice(i, 1);
+                    updateDisplay();
+                    if (lives <= 0) {
+                        gameOver(false);
+                        return;
+                    }
+                }
+            }
+
+            // Enemy movement
+            let touchEdge = false;
+            for (let enemy of enemies) {
+                enemy.x += enemyDir * enemySpeed;
+                if (enemy.x <= 0 || enemy.x + enemy.width >= canvas.width) {
+                    touchEdge = true;
+                }
+            }
+
+            if (touchEdge) {
+                enemyDir = -enemyDir;
+                for (let enemy of enemies) {
+                    enemy.y += 20;
+                    if (enemy.y + enemy.height > player.y) {
+                        gameOver(false);
+                        return;
+                    }
+                }
+            }
+
+            // Enemy shooting
+            if (Math.random() < 0.02 && enemies.length > 0) {
+                const shooter = enemies[Math.floor(Math.random() * enemies.length)];
+                enemyBullets.push({
+                    x: shooter.x + shooter.width / 2 - 2,
+                    y: shooter.y + shooter.height,
+                    width: 4,
+                    height: 10
+                });
+            }
+
+            // Wave complete
+            if (enemies.length === 0) {
+                wave++;
+                enemySpeed = 1 + wave * 0.3;
+                createEnemies();
+                updateDisplay();
+            }
+        }
+
+        function collision(a, b) {
+            return a.x < b.x + b.width &&
+                   a.x + a.width > b.x &&
+                   a.y < b.y + b.height &&
+                   a.y + a.height > b.y;
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Stars
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < 50; i++) {
+                ctx.fillRect((i * 97) % canvas.width, (i * 73) % canvas.height, 1, 1);
+            }
+
+            // Player
+            ctx.fillStyle = '#0f0';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.fillRect(player.x + player.width/2 - 5, player.y - 10, 10, 10);
+
+            // Enemies
+            const enemyColors = ['#f00', '#ff0', '#0ff'];
+            for (let enemy of enemies) {
+                ctx.fillStyle = enemyColors[enemy.type];
+                // Simple alien shape
+                ctx.fillRect(enemy.x + 5, enemy.y, enemy.width - 10, enemy.height);
+                ctx.fillRect(enemy.x, enemy.y + 5, enemy.width, enemy.height - 10);
+                // Eyes
+                ctx.fillStyle = '#000';
+                ctx.fillRect(enemy.x + 8, enemy.y + 8, 5, 5);
+                ctx.fillRect(enemy.x + enemy.width - 13, enemy.y + 8, 5, 5);
+            }
+
+            // Bullets
+            ctx.fillStyle = '#0f0';
+            for (let bullet of bullets) {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            }
+
+            ctx.fillStyle = '#f00';
+            for (let bullet of enemyBullets) {
+                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('wave').textContent = wave;
+        }
+
+        function gameOver(won) {
+            isPlaying = false;
+            document.getElementById('endTitle').textContent = won ? '胜利！' : '游戏结束';
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+        }
+
+        function gameLoop() {
+            if (!isPlaying) return;
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            init();
+            isPlaying = true;
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (!isPlaying) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a') movePlayer(-1);
+            if (e.key === 'ArrowRight' || e.key === 'd') movePlayer(1);
+            if (e.key === ' ') { e.preventDefault(); shoot(); }
+        });
+
+        init();
+        draw();
+    </script>
+</body>
+</html>

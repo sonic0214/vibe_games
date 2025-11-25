@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect fill="#1a1a1a" width="200" height="200"/>
+  <rect fill="#ef4444" x="60" y="40" width="30" height="30"/>
+  <rect fill="#3b82f6" x="90" y="40" width="30" height="30"/>
+  <rect fill="#22c55e" x="60" y="70" width="30" height="30"/>
+  <rect fill="#eab308" x="90" y="70" width="30" height="30"/>
+  <rect fill="#a855f7" x="60" y="100" width="60" height="30"/>
+  <text x="50%" y="85%" text-anchor="middle" fill="#a1a1aa" font-size="14">俄罗斯方块</text>
+</svg>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome 小恐龙</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f7f7f7;
+            font-family: 'Courier New', monospace;
+        }
+        .game-container { text-align: center; }
+        h1 { color: #535353; margin-bottom: 15px; }
+        .score { color: #535353; font-size: 24px; margin-bottom: 15px; font-weight: bold; }
+        canvas { background: #f7f7f7; }
+        .instructions { color: #888; margin-top: 15px; }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(247,247,247,0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .overlay.hidden { display: none; }
+        .overlay h2 { font-size: 36px; color: #535353; margin-bottom: 20px; }
+        .overlay p { color: #535353; font-size: 18px; margin: 10px; }
+        .overlay button {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: #535353;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🦖 Chrome 小恐龙</h1>
+        <div class="score">
+            得分: <span id="score">0</span>
+            <span id="highScore" style="margin-left:20px">最高: 0</span>
+        </div>
+        <canvas id="canvas" width="800" height="200"></canvas>
+        <p class="instructions">按空格键或点击屏幕跳跃</p>
+    </div>
+    <div class="overlay" id="startScreen">
+        <h2>🦖 Chrome 小恐龙</h2>
+        <p>按空格键或点击开始</p>
+        <p>躲避仙人掌，跑得越远越好！</p>
+        <button onclick="startGame()">开始游戏</button>
+    </div>
+    <div class="overlay hidden" id="gameOverScreen">
+        <h2>游戏结束</h2>
+        <p>得分: <span id="finalScore">0</span></p>
+        <button onclick="startGame()">再来一局</button>
+    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const GROUND = 160;
+        const GRAVITY = 0.6;
+        const JUMP_FORCE = -12;
+
+        let dino, obstacles, score, highScore, speed, isPlaying, animFrame;
+
+        highScore = localStorage.getItem('dino-high') || 0;
+        document.getElementById('highScore').textContent = '最高: ' + highScore;
+
+        function init() {
+            dino = {
+                x: 50,
+                y: GROUND,
+                width: 44,
+                height: 47,
+                velocity: 0,
+                jumping: false,
+                frame: 0
+            };
+            obstacles = [];
+            score = 0;
+            speed = 6;
+            document.getElementById('score').textContent = '0';
+        }
+
+        function jump() {
+            if (!dino.jumping) {
+                dino.velocity = JUMP_FORCE;
+                dino.jumping = true;
+            }
+        }
+
+        function update() {
+            // Dino physics
+            dino.velocity += GRAVITY;
+            dino.y += dino.velocity;
+
+            if (dino.y >= GROUND) {
+                dino.y = GROUND;
+                dino.velocity = 0;
+                dino.jumping = false;
+            }
+
+            dino.frame++;
+
+            // Obstacles
+            if (obstacles.length === 0 || obstacles[obstacles.length - 1].x < canvas.width - 300 - Math.random() * 200) {
+                const type = Math.random() > 0.3 ? 'cactus' : 'bird';
+                obstacles.push({
+                    x: canvas.width,
+                    y: type === 'bird' ? GROUND - 30 - Math.random() * 40 : GROUND,
+                    width: type === 'bird' ? 40 : 20 + Math.random() * 20,
+                    height: type === 'bird' ? 30 : 35 + Math.random() * 15,
+                    type
+                });
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= speed;
+
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    continue;
+                }
+
+                // Collision
+                if (dino.x < obstacles[i].x + obstacles[i].width - 10 &&
+                    dino.x + dino.width - 10 > obstacles[i].x &&
+                    dino.y < obstacles[i].y + obstacles[i].height &&
+                    dino.y + dino.height > obstacles[i].y) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // Score
+            score++;
+            if (score % 100 === 0) {
+                speed += 0.5;
+            }
+            document.getElementById('score').textContent = Math.floor(score / 10);
+        }
+
+        function draw() {
+            ctx.fillStyle = '#f7f7f7';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Ground
+            ctx.fillStyle = '#535353';
+            ctx.fillRect(0, GROUND + 47, canvas.width, 2);
+
+            // Dino
+            ctx.fillStyle = '#535353';
+            // Body
+            ctx.fillRect(dino.x + 10, dino.y, 24, 35);
+            // Head
+            ctx.fillRect(dino.x + 20, dino.y - 15, 24, 25);
+            // Eye
+            ctx.fillStyle = '#f7f7f7';
+            ctx.fillRect(dino.x + 36, dino.y - 10, 4, 4);
+            ctx.fillStyle = '#535353';
+            // Legs (animated)
+            if (!dino.jumping) {
+                if (Math.floor(dino.frame / 5) % 2 === 0) {
+                    ctx.fillRect(dino.x + 12, dino.y + 35, 8, 12);
+                    ctx.fillRect(dino.x + 24, dino.y + 35, 8, 8);
+                } else {
+                    ctx.fillRect(dino.x + 12, dino.y + 35, 8, 8);
+                    ctx.fillRect(dino.x + 24, dino.y + 35, 8, 12);
+                }
+            } else {
+                ctx.fillRect(dino.x + 12, dino.y + 35, 8, 12);
+                ctx.fillRect(dino.x + 24, dino.y + 35, 8, 12);
+            }
+            // Tail
+            ctx.fillRect(dino.x, dino.y + 5, 15, 8);
+            // Arm
+            ctx.fillRect(dino.x + 28, dino.y + 15, 8, 4);
+
+            // Obstacles
+            for (let obs of obstacles) {
+                ctx.fillStyle = '#535353';
+                if (obs.type === 'cactus') {
+                    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    ctx.fillRect(obs.x - 8, obs.y + 10, 8, 5);
+                    ctx.fillRect(obs.x + obs.width, obs.y + 15, 8, 5);
+                } else {
+                    // Bird
+                    ctx.fillRect(obs.x, obs.y + 10, obs.width, 10);
+                    ctx.fillRect(obs.x + 5, obs.y, 5, 30);
+                    ctx.fillRect(obs.x + obs.width - 10, obs.y + 5, 15, 8);
+                }
+            }
+
+            // Clouds
+            ctx.fillStyle = '#ddd';
+            ctx.fillRect(100 - (score * 0.5) % 900, 30, 40, 15);
+            ctx.fillRect(400 - (score * 0.5) % 900, 50, 50, 12);
+            ctx.fillRect(700 - (score * 0.5) % 900, 35, 35, 10);
+        }
+
+        function gameLoop() {
+            if (!isPlaying) return;
+            update();
+            draw();
+            animFrame = requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            isPlaying = false;
+            cancelAnimationFrame(animFrame);
+            const finalScore = Math.floor(score / 10);
+            if (finalScore > highScore) {
+                highScore = finalScore;
+                localStorage.setItem('dino-high', highScore);
+                document.getElementById('highScore').textContent = '最高: ' + highScore;
+            }
+            document.getElementById('finalScore').textContent = finalScore;
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            init();
+            isPlaying = true;
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isPlaying) jump();
+            }
+        });
+
+        canvas.addEventListener('click', () => { if (isPlaying) jump(); });
+        document.addEventListener('touchstart', e => {
+            if (isPlaying) {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        init();
+        draw();
+    </script>
+</body>
+</html>

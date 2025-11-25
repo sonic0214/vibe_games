@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#2c3e50"/>
+  <circle cx="70" cy="80" r="35" fill="#e74c3c"/>
+  <path d="M55 75 Q70 60 85 75" stroke="#27ae60" stroke-width="3" fill="none"/>
+  <ellipse cx="130" cy="90" rx="30" ry="35" fill="#f39c12"/>
+  <path d="M110 85 Q130 70 150 85" stroke="#27ae60" stroke-width="3" fill="none"/>
+  <circle cx="90" cy="140" r="25" fill="#9b59b6"/>
+  <path d="M75 135 Q90 120 105 135" stroke="#27ae60" stroke-width="3" fill="none"/>
+  <path d="M30 100 L50 80 L55 90 L70 60 L85 85 L100 70 L95 90 L110 85 L120 100" stroke="#ecf0f1" stroke-width="4" fill="none"/>
+  <text x="100" y="190" font-family="Arial" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">FRUIT NINJA</text>
+</svg>

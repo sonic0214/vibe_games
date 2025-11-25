@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle 猜词</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #121213;
+            font-family: 'Arial', sans-serif;
+        }
+        .game-container {
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+        }
+        h1 { color: #fff; margin-bottom: 20px; }
+        .board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .tile {
+            width: 62px;
+            height: 62px;
+            border: 2px solid #3a3a3c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        .tile.filled { border-color: #565758; animation: pop 0.1s; }
+        .tile.correct { background: #538d4e; border-color: #538d4e; }
+        .tile.present { background: #b59f3b; border-color: #b59f3b; }
+        .tile.absent { background: #3a3a3c; border-color: #3a3a3c; }
+        @keyframes pop { 50% { transform: scale(1.1); } }
+        @keyframes flip {
+            0% { transform: rotateX(0); }
+            50% { transform: rotateX(90deg); }
+            100% { transform: rotateX(0); }
+        }
+        .tile.flip { animation: flip 0.5s; }
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        .key {
+            min-width: 43px;
+            height: 58px;
+            border: none;
+            border-radius: 4px;
+            background: #818384;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .key.wide { min-width: 65px; font-size: 12px; }
+        .key.correct { background: #538d4e; }
+        .key.present { background: #b59f3b; }
+        .key.absent { background: #3a3a3c; }
+        .message {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+        .new-game {
+            padding: 12px 24px;
+            font-size: 16px;
+            background: #538d4e;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .new-game:hover { background: #4a7c45; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Wordle 猜词</h1>
+        <div class="message" id="message"></div>
+        <div class="board" id="board"></div>
+        <div class="keyboard" id="keyboard"></div>
+        <button class="new-game" onclick="initGame()">新游戏</button>
+    </div>
+    <script>
+        // 简单的5字母单词库
+        const WORDS = [
+            'APPLE', 'BRAIN', 'CHAIR', 'DANCE', 'EARTH',
+            'FLAME', 'GRAPE', 'HOUSE', 'JUICE', 'KNIFE',
+            'LEMON', 'MUSIC', 'NIGHT', 'OCEAN', 'PEACE',
+            'QUEEN', 'RIVER', 'STONE', 'TIGER', 'UNITY',
+            'VOICE', 'WATER', 'YOUTH', 'ZEBRA', 'WORLD',
+            'PLANT', 'SMILE', 'STORM', 'TRAIN', 'BREAD',
+            'DREAM', 'LIGHT', 'MONEY', 'POWER', 'SPACE',
+            'SWEET', 'THINK', 'TOUCH', 'TRUCK', 'WATCH'
+        ];
+
+        let targetWord, currentRow, currentTile, gameOver;
+        const keyboardLayout = [
+            'QWERTYUIOP',
+            'ASDFGHJKL',
+            'ENTERZ XCVBNM⌫'
+        ];
+
+        function initGame() {
+            targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+            currentRow = 0;
+            currentTile = 0;
+            gameOver = false;
+            document.getElementById('message').textContent = '';
+            createBoard();
+            createKeyboard();
+        }
+
+        function createBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const row = document.createElement('div');
+                row.className = 'row';
+                for (let j = 0; j < 5; j++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    tile.id = `tile-${i}-${j}`;
+                    row.appendChild(tile);
+                }
+                board.appendChild(row);
+            }
+        }
+
+        function createKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            keyboardLayout.forEach(row => {
+                const keyboardRow = document.createElement('div');
+                keyboardRow.className = 'keyboard-row';
+                row.split('').forEach(key => {
+                    if (key === ' ') return;
+                    const keyEl = document.createElement('button');
+                    keyEl.className = 'key';
+                    if (key === 'E' && row.startsWith('ENTER')) {
+                        keyEl.textContent = 'ENTER';
+                        keyEl.classList.add('wide');
+                        keyEl.onclick = () => handleKey('ENTER');
+                        keyboardRow.appendChild(keyEl);
+                        return;
+                    }
+                    if (key === '⌫') {
+                        keyEl.textContent = '⌫';
+                        keyEl.classList.add('wide');
+                        keyEl.onclick = () => handleKey('BACKSPACE');
+                    } else if (!['N','T','E','R'].includes(key) || !row.startsWith('ENTER')) {
+                        keyEl.textContent = key;
+                        keyEl.id = `key-${key}`;
+                        keyEl.onclick = () => handleKey(key);
+                    } else {
+                        return;
+                    }
+                    keyboardRow.appendChild(keyEl);
+                });
+                keyboard.appendChild(keyboardRow);
+            });
+        }
+
+        function handleKey(key) {
+            if (gameOver) return;
+
+            if (key === 'BACKSPACE') {
+                if (currentTile > 0) {
+                    currentTile--;
+                    const tile = document.getElementById(`tile-${currentRow}-${currentTile}`);
+                    tile.textContent = '';
+                    tile.classList.remove('filled');
+                }
+            } else if (key === 'ENTER') {
+                if (currentTile === 5) {
+                    checkGuess();
+                }
+            } else if (currentTile < 5) {
+                const tile = document.getElementById(`tile-${currentRow}-${currentTile}`);
+                tile.textContent = key;
+                tile.classList.add('filled');
+                currentTile++;
+            }
+        }
+
+        function checkGuess() {
+            let guess = '';
+            for (let i = 0; i < 5; i++) {
+                guess += document.getElementById(`tile-${currentRow}-${i}`).textContent;
+            }
+
+            const targetArr = targetWord.split('');
+            const guessArr = guess.split('');
+            const result = Array(5).fill('absent');
+
+            // First pass: correct letters
+            for (let i = 0; i < 5; i++) {
+                if (guessArr[i] === targetArr[i]) {
+                    result[i] = 'correct';
+                    targetArr[i] = null;
+                }
+            }
+
+            // Second pass: present letters
+            for (let i = 0; i < 5; i++) {
+                if (result[i] === 'correct') continue;
+                const idx = targetArr.indexOf(guessArr[i]);
+                if (idx !== -1) {
+                    result[i] = 'present';
+                    targetArr[idx] = null;
+                }
+            }
+
+            // Animate and color tiles
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const tile = document.getElementById(`tile-${currentRow}-${i}`);
+                    tile.classList.add('flip', result[i]);
+
+                    // Update keyboard
+                    const keyEl = document.getElementById(`key-${guessArr[i]}`);
+                    if (keyEl) {
+                        if (result[i] === 'correct') {
+                            keyEl.className = 'key correct';
+                        } else if (result[i] === 'present' && !keyEl.classList.contains('correct')) {
+                            keyEl.className = 'key present';
+                        } else if (!keyEl.classList.contains('correct') && !keyEl.classList.contains('present')) {
+                            keyEl.className = 'key absent';
+                        }
+                    }
+                }, i * 300);
+            }
+
+            setTimeout(() => {
+                if (guess === targetWord) {
+                    document.getElementById('message').textContent = '🎉 恭喜你猜对了!';
+                    gameOver = true;
+                } else if (currentRow === 5) {
+                    document.getElementById('message').textContent = `游戏结束! 答案是: ${targetWord}`;
+                    gameOver = true;
+                } else {
+                    currentRow++;
+                    currentTile = 0;
+                }
+            }, 1500);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') handleKey('ENTER');
+            else if (e.key === 'Backspace') handleKey('BACKSPACE');
+            else if (/^[a-zA-Z]$/.test(e.key)) handleKey(e.key.toUpperCase());
+        });
+
+        initGame();
+    </script>
+</body>
+</html>

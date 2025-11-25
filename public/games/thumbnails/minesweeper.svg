@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect fill="#1a1a1a" width="200" height="200"/>
+  <rect fill="#3a3a3a" x="50" y="50" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <rect fill="#3a3a3a" x="75" y="50" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <rect fill="#3a3a3a" x="100" y="50" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <rect fill="#3a3a3a" x="125" y="50" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <rect fill="#ef4444" x="50" y="75" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <text x="62.5" y="93" text-anchor="middle" fill="#fff" font-size="16">💣</text>
+  <rect fill="#3a3a3a" x="75" y="75" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <text x="87.5" y="93" text-anchor="middle" fill="#3b82f6" font-size="14">2</text>
+  <rect fill="#3a3a3a" x="100" y="75" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <text x="112.5" y="93" text-anchor="middle" fill="#22c55e" font-size="14">1</text>
+  <rect fill="#3a3a3a" x="125" y="75" width="25" height="25" stroke="#555" stroke-width="1"/>
+  <text x="50%" y="85%" text-anchor="middle" fill="#a1a1aa" font-size="16">扫雷</text>
+</svg>

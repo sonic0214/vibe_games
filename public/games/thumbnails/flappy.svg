@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect fill="#87ceeb" width="200" height="200"/>
+  <rect fill="#22c55e" y="160" width="200" height="40"/>
+  <circle fill="#eab308" cx="100" cy="80" r="20"/>
+  <ellipse fill="#eab308" cx="110" cy="75" rx="5" ry="8"/>
+  <circle fill="#000" cx="108" cy="78" r="3"/>
+  <rect fill="#22c55e" x="60" y="60" width="15" height="100"/>
+  <rect fill="#22c55e" x="125" y="80" width="15" height="80"/>
+  <text x="50%" y="95%" text-anchor="middle" fill="#1a1a1a" font-size="14">Flappy Bird</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#8bc34a"/>
+  <circle cx="100" cy="120" r="50" fill="#4caf50"/>
+  <circle cx="100" cy="120" r="35" fill="#388e3c"/>
+  <circle cx="90" cy="110" r="8" fill="#fff"/>
+  <circle cx="110" cy="110" r="8" fill="#fff"/>
+  <circle cx="90" cy="110" r="4" fill="#000"/>
+  <circle cx="110" cy="110" r="4" fill="#000"/>
+  <ellipse cx="100" cy="140" rx="15" ry="10" fill="#2e7d32"/>
+  <ellipse cx="100" cy="138" rx="8" ry="5" fill="#f06292"/>
+  <circle cx="100" cy="45" r="25" fill="#ffeb3b"/>
+  <circle cx="100" cy="45" r="18" fill="#ffc107"/>
+  <path d="M95 40 L100 35 L105 40 L100 55 Z" fill="#ff5722"/>
+  <line x1="100" y1="70" x2="100" y2="95" stroke="#4a148c" stroke-width="3"/>
+  <text x="100" y="190" font-family="Arial" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">CUT THE ROPE</text>
+</svg>

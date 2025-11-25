@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#87ceeb"/>
+  <rect x="0" y="150" width="200" height="50" fill="#7cba3d"/>
+  <g fill="#7d5a4f">
+    <rect x="40" y="80" width="30" height="30"/>
+    <rect x="70" y="80" width="30" height="30"/>
+    <rect x="40" y="110" width="30" height="30"/>
+    <rect x="70" y="110" width="30" height="30"/>
+    <rect x="100" y="110" width="30" height="30"/>
+    <rect x="70" y="140" width="30" height="30"/>
+  </g>
+  <g fill="#5d8c3d">
+    <rect x="70" y="50" width="30" height="30"/>
+    <rect x="40" y="50" width="30" height="30"/>
+    <rect x="100" y="50" width="30" height="30"/>
+    <rect x="100" y="80" width="30" height="30"/>
+  </g>
+  <rect x="130" y="100" width="20" height="50" fill="#4caf50"/>
+  <rect x="125" y="70" width="30" height="30" fill="#2e7d32"/>
+  <text x="100" y="190" font-family="Arial" font-size="12" font-weight="bold" fill="#333" text-anchor="middle">MINECRAFT</text>
+</svg>
